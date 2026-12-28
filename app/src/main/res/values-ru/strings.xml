@@ -1927,4 +1927,8 @@
   <string name="workspace_detail_compatibility_mode">Режим совместимости</string>
   <string name="workspace_detail_compatibility_mode_desc">Попробуйте включить это, если терминал не запускается. Это может снизить производительность. Применяется к новым вкладкам терминала и последующим командам.</string>
   <string name="workspace_detail_settings_save_failed">Не удалось сохранить настройки</string>
+    <string name="code_font_title">Шрифт кода</string>
+    <string name="code_font_file">Пользовательский шрифт кода</string>
+    <string name="code_font_size">Масштаб шрифта кода</string>
+    <string name="code_font_chat">Как в чате</string>
 </resources>

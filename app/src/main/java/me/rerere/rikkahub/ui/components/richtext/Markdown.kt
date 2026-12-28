@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
+import me.rerere.rikkahub.ui.theme.LocalCodeTypography
+import me.rerere.rikkahub.ui.theme.CodeTypography
 import android.content.ClipData
 import android.content.Intent
 import android.util.Log
@@ -574,7 +576,8 @@ private fun MarkdownNode(
         MarkdownElementTypes.CODE_SPAN -> {
             val code = node.getTextInNode(content).trim('`')
             Text(
-                text = code, fontFamily = JetbrainsMono, modifier = modifier
+                text = code, fontFamily = LocalCodeTypography.current.family, modifier = modifier,
+                fontSize = LocalTextStyle.current.fontSize * LocalCodeTypography.current.scale,
             )
         }
 
@@ -801,10 +804,12 @@ private fun Paragraph(
             else Modifier
         )
     ) {
-        val annotatedString = remember(content, enableLatexRendering, latexColorArgb) {
+        val codeTypography = LocalCodeTypography.current
+        val annotatedString = remember(codeTypography, content, enableLatexRendering, latexColorArgb) {
             buildAnnotatedString {
                 node.children.fastForEach { child ->
                     appendMarkdownNodeContent(
+                        codeTypography = codeTypography,
                         node = child,
                         content = content,
                         inlineContents = inlineContents,
@@ -991,6 +996,7 @@ private fun buildTableCsv(headerCells: List<String>, rows: List<List<String>>): 
 }
 
 private fun AnnotatedString.Builder.appendMarkdownNodeContent(
+    codeTypography: CodeTypography,
     node: ASTNode,
     content: String,
     trim: Boolean = false,
@@ -1031,6 +1037,7 @@ private fun AnnotatedString.Builder.appendMarkdownNodeContent(
             withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
                 node.children.trim(MarkdownTokenTypes.EMPH, 1).fastForEach {
                     appendMarkdownNodeContent(
+                        codeTypography = codeTypography,
                         node = it,
                         content = content,
                         inlineContents = inlineContents,
@@ -1049,6 +1056,7 @@ private fun AnnotatedString.Builder.appendMarkdownNodeContent(
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                 node.children.trim(MarkdownTokenTypes.EMPH, 2).fastForEach {
                     appendMarkdownNodeContent(
+                        codeTypography = codeTypography,
                         node = it,
                         content = content,
                         inlineContents = inlineContents,
@@ -1067,6 +1075,7 @@ private fun AnnotatedString.Builder.appendMarkdownNodeContent(
             withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
                 node.children.trim(GFMTokenTypes.TILDE, 2).fastForEach {
                     appendMarkdownNodeContent(
+                        codeTypography = codeTypography,
                         node = it,
                         content = content,
                         inlineContents = inlineContents,
@@ -1151,8 +1160,8 @@ private fun AnnotatedString.Builder.appendMarkdownNodeContent(
             val code = node.getTextInNode(content).trim('`')
             withStyle(
                 SpanStyle(
-                    fontFamily = JetbrainsMono,
-                    fontSize = 0.9.em,
+                    fontFamily = codeTypography.family,
+                    fontSize = 0.9.em * codeTypography.scale,
                     color = colorScheme.primary,
                 )
             ) {
@@ -1233,6 +1242,7 @@ private fun AnnotatedString.Builder.appendMarkdownNodeContent(
         else -> {
             node.children.fastForEach {
                 appendMarkdownNodeContent(
+                    codeTypography = codeTypography,
                     node = it,
                     content = content,
                     inlineContents = inlineContents,

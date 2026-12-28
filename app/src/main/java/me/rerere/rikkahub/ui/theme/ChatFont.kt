@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.theme
 
+import me.rerere.rikkahub.data.datastore.CodeFontFamily
 import android.content.Context
 import android.graphics.Typeface
 import androidx.compose.runtime.Composable
@@ -13,6 +14,24 @@ import me.rerere.rikkahub.data.datastore.ChatFontFamily
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import java.io.File
 
+data class CodeTypography(val family: FontFamily, val scale: Float)
+
+val LocalCodeTypography = staticCompositionLocalOf { CodeTypography(JetbrainsMono, 1f) }
+
+@Composable
+fun rememberCodeTypography(setting: DisplaySetting, chat: FontFamily): CodeTypography {
+    val context = LocalContext.current
+    return remember(context, setting.codeFontFamily, setting.codeCustomFontPath, chat, setting.codeFontScale) {
+        val family = when (setting.codeFontFamily) {
+            CodeFontFamily.DEFAULT -> JetbrainsMono
+            CodeFontFamily.MONOSPACE -> FontFamily.Monospace
+            CodeFontFamily.CHAT -> chat
+            CodeFontFamily.CUSTOM -> loadCustomFontFamily(context, setting.codeCustomFontPath) ?: JetbrainsMono
+        }
+        CodeTypography(family, setting.codeFontScale.coerceIn(0.5f, 2f))
+    }
+}
+
 val LocalChatFontFamily = staticCompositionLocalOf<FontFamily?> { null }
 
 @Composable
@@ -21,7 +40,10 @@ fun ChatFontProvider(
     content: @Composable () -> Unit,
 ) {
     val chatFontFamily = rememberChatFontFamily(displaySetting)
-    CompositionLocalProvider(LocalChatFontFamily provides chatFontFamily) {
+    CompositionLocalProvider(
+        LocalChatFontFamily provides chatFontFamily,
+        LocalCodeTypography provides rememberCodeTypography(displaySetting, chatFontFamily),
+    ) {
         content()
     }
 }
