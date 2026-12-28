@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
+import me.rerere.rikkahub.ui.theme.LocalCodeTypography
+import me.rerere.rikkahub.ui.theme.CodeTypography
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -355,7 +357,8 @@ private fun HtmlParagraphContent(
         resolveTextDirection(element.text())
     }
 
-    val (annotatedString, inlineContents) = remember(
+    val codeTypography = LocalCodeTypography.current
+    val (annotatedString, inlineContents) = remember(codeTypography,
         element.outerHtml(),
         enableLatexRendering,
         colorScheme,
@@ -367,6 +370,7 @@ private fun HtmlParagraphContent(
         val text = buildAnnotatedString {
             element.childNodes().forEach { child ->
                 appendHtmlInlineNode(
+                    codeTypography = codeTypography,
                     node = child,
                     colorScheme = colorScheme,
                     inlineContents = contents,
@@ -718,7 +722,8 @@ private fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Unit
             nodes.joinToString("") { if (it is Element) it.text() else it.toString() }
         )
     }
-    val (annotatedString, inlineContents) = remember(
+    val codeTypography = LocalCodeTypography.current
+    val (annotatedString, inlineContents) = remember(codeTypography,
         key,
         enableLatexRendering,
         colorScheme,
@@ -730,6 +735,7 @@ private fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Unit
         val text = buildAnnotatedString {
             nodes.fastForEach { node ->
                 appendHtmlInlineNode(
+                    codeTypography = codeTypography,
                     node = node,
                     colorScheme = colorScheme,
                     inlineContents = contents,
@@ -798,7 +804,8 @@ private fun HtmlInlineAsComposable(node: Node, onClickCitation: (String) -> Unit
                     val textStyle = LocalTextStyle.current
                     val density = LocalDensity.current
                     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
-                    val (annotated, inlineContents) = remember(
+                    val codeTypography = LocalCodeTypography.current
+                    val (annotated, inlineContents) = remember(codeTypography,
                         node.outerHtml(),
                         enableLatexRendering,
                         colorScheme,
@@ -809,6 +816,7 @@ private fun HtmlInlineAsComposable(node: Node, onClickCitation: (String) -> Unit
                         val contents = mutableMapOf<String, InlineTextContent>()
                         val text = buildAnnotatedString {
                             appendHtmlInlineElement(
+                                codeTypography = codeTypography,
                                 element = node,
                                 colorScheme = colorScheme,
                                 inlineContents = contents,
@@ -830,6 +838,7 @@ private fun HtmlInlineAsComposable(node: Node, onClickCitation: (String) -> Unit
 // ---- Inline AnnotatedString building ----
 
 private fun AnnotatedString.Builder.appendHtmlInlineNode(
+    codeTypography: CodeTypography,
     node: Node,
     colorScheme: androidx.compose.material3.ColorScheme,
     inlineContents: MutableMap<String, InlineTextContent>,
@@ -841,6 +850,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineNode(
     when (node) {
         is TextNode -> append(node.text())
         is Element -> appendHtmlInlineElement(
+            codeTypography = codeTypography,
             element = node,
             colorScheme = colorScheme,
             inlineContents = inlineContents,
@@ -853,6 +863,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineNode(
 }
 
 private fun AnnotatedString.Builder.appendHtmlInlineElement(
+    codeTypography: CodeTypography,
     element: Element,
     colorScheme: androidx.compose.material3.ColorScheme,
     inlineContents: MutableMap<String, InlineTextContent>,
@@ -871,6 +882,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
 
     fun recurseChildren(el: Element, inheritedStyle: TextStyle = style) = el.childNodes().fastForEach {
         appendHtmlInlineNode(
+            codeTypography = codeTypography,
             node = it,
             colorScheme = colorScheme,
             inlineContents = inlineContents,
@@ -905,8 +917,8 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
 
         "code" -> withStyle(
             SpanStyle(
-                fontFamily = JetbrainsMono,
-                fontSize = 0.9.em,
+                fontFamily = codeTypography.family,
+                fontSize = 0.9.em * codeTypography.scale,
                 color = colorScheme.primary,
             ).merge(cssStyle ?: SpanStyle())
         ) {

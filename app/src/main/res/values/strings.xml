@@ -2541,4 +2541,8 @@
   <string name="workspace_detail_compatibility_mode">Compatibility mode</string>
   <string name="workspace_detail_compatibility_mode_desc">Try enabling this if the terminal fails to start. It may reduce performance. Applies to new terminal tabs and subsequent commands.</string>
   <string name="workspace_detail_settings_save_failed">Failed to save settings</string>
+    <string name="code_font_title">Code font</string>
+    <string name="code_font_file">Custom code font</string>
+    <string name="code_font_size">Code font scale</string>
+    <string name="code_font_chat">Use chat font</string>
 </resources>

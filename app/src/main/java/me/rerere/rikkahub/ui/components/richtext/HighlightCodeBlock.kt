@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
+import androidx.compose.ui.unit.TextUnit
+import me.rerere.rikkahub.ui.theme.LocalCodeTypography
 import android.content.ClipData
 import android.net.Uri
 import android.util.Log
@@ -184,7 +186,13 @@ fun HighlightCodeBlock(
                     )
                 }
                 else -> {
-                    val textStyle = LocalTextStyle.current.merge(style)
+                    val typography = LocalCodeTypography.current
+                    val base = LocalTextStyle.current.merge(style)
+                    val textStyle = base.copy(
+                        fontFamily = typography.family,
+                        fontSize = if (base.fontSize == TextUnit.Unspecified) base.fontSize else base.fontSize * typography.scale,
+                        lineHeight = if (base.lineHeight == TextUnit.Unspecified) base.lineHeight else base.lineHeight * typography.scale,
+                    )
                     val codeLines = remember(code) { code.lines() }
                     val collapsedCode = remember(codeLines) { codeLines.take(COLLAPSE_LINES).joinToString("\n") }
                     val displayCode = if (isExpanded) code else collapsedCode
@@ -276,7 +284,7 @@ private fun CodeBlockWithLineNumbersWrapped(
                         text = (index + 1).toString().padStart(lineNumberWidth, ' '),
                         fontSize = textStyle.fontSize,
                         lineHeight = textStyle.lineHeight,
-                        fontFamily = JetbrainsMono,
+                        fontFamily = LocalCodeTypography.current.family,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                         softWrap = false,
                         modifier = Modifier.padding(end = 8.dp)
@@ -289,7 +297,7 @@ private fun CodeBlockWithLineNumbersWrapped(
                         colors = colorPalette,
                         overflow = TextOverflow.Visible,
                         softWrap = true,
-                        fontFamily = JetbrainsMono,
+                        fontFamily = LocalCodeTypography.current.family,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -331,7 +339,7 @@ private fun CodeBlockDefault(
                         text = (index + 1).toString().padStart(lineNumberWidth, ' '),
                         fontSize = textStyle.fontSize,
                         lineHeight = textStyle.lineHeight,
-                        fontFamily = JetbrainsMono,
+                        fontFamily = LocalCodeTypography.current.family,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                         softWrap = false,
                     )
@@ -350,7 +358,7 @@ private fun CodeBlockDefault(
                 colors = colorPalette,
                 overflow = TextOverflow.Visible,
                 softWrap = autoWrap,
-                fontFamily = JetbrainsMono
+                fontFamily = LocalCodeTypography.current.family
             )
         }
     }

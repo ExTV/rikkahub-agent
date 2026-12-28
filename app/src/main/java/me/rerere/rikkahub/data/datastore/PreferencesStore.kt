@@ -953,6 +953,9 @@ data class NetworkSetting(
 )
 
 @Serializable
+enum class CodeFontFamily { DEFAULT, MONOSPACE, CHAT, CUSTOM }
+
+@Serializable
 enum class ChatFontFamily {
     @SerialName("default")
     DEFAULT,
@@ -987,6 +990,10 @@ data class DisplaySetting(
     val skipCropImage: Boolean = true,
     val enableNotificationOnMessageGeneration: Boolean = false,
     val enableLiveUpdateNotification: Boolean = false,
+    val codeFontFamily: CodeFontFamily = CodeFontFamily.DEFAULT,
+    val codeCustomFontPath: String = "",
+    val codeCustomFontName: String = "",
+    val codeFontScale: Float = 1f,
     val codeBlockAutoWrap: Boolean = false,
     val codeBlockAutoCollapse: Boolean = false,
     val showLineNumbers: Boolean = false,
